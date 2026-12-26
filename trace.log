@@ -1,30 +1,6 @@
-127.0.0.1 - - [26/Dec/2026 12:28:06] "GET /windy.html?spot=476964 HTTP/1.1" 200 -
-127.0.0.1 - - [26/Dec/2026 12:28:06] code 404, message File not found
-127.0.0.1 - - [26/Dec/2026 12:28:06] "GET /favicon.ico HTTP/1.1" 404 -
-tel pas td 0 haut 253 large 412 info windy.app met trop de temps à répondre. Fermez et rouvrez cette page, ou ouvrez l'appli windy.app. liens [] hotes ['127.0.0.1:8123', 'windy.app']
-   ['console error Failed to load resource: the server responded with a status of 404 (File not found)', 'console error Failed to load resource: the server responded with a status of 403 ()', 'PAS PLEIN']
-   
-127.0.0.1 - - [26/Dec/2026 12:28:42] "GET /windy.html?lat=42.497&lng=2.106 HTTP/1.1" 200 -
-tel cab td 0 haut 253 large 412 info windy.app met trop de temps à répondre. Fermez et rouvrez cette page, ou ouvrez l'appli windy.app. liens [] hotes ['127.0.0.1:8123', 'windy.app']
-   ['console error Failed to load resource: the server responded with a status of 403 ()', 'PAS PLEIN']
-   
-127.0.0.1 - - [26/Dec/2026 12:29:17] "GET /windy.html?lat=42.503&lng=2.064 HTTP/1.1" 200 -
-tel bol td 0 haut 253 large 412 info windy.app met trop de temps à répondre. Fermez et rouvrez cette page, ou ouvrez l'appli windy.app. liens [] hotes ['127.0.0.1:8123', 'windy.app']
-   ['console error Failed to load resource: the server responded with a status of 403 ()', 'PAS PLEIN']
-   
-127.0.0.1 - - [26/Dec/2026 12:29:52] "GET /windy.html?spot=374954 HTTP/1.1" 200 -
-tel fon td 0 haut 253 large 412 info windy.app met trop de temps à répondre. Fermez et rouvrez cette page, ou ouvrez l'appli windy.app. liens [] hotes ['127.0.0.1:8123', 'windy.app']
-   ['console error Failed to load resource: the server responded with a status of 403 ()', 'PAS PLEIN']
-   
-127.0.0.1 - - [26/Dec/2026 12:30:27] "GET /windy.html?spot=454529 HTTP/1.1" 200 -
-tel var td 0 haut 253 large 412 info windy.app met trop de temps à répondre. Fermez et rouvrez cette page, ou ouvrez l'appli windy.app. liens [] hotes ['127.0.0.1:8123', 'windy.app']
-   ['console error Failed to load resource: the server responded with a status of 403 ()', 'PAS PLEIN']
-   
-127.0.0.1 - - [26/Dec/2026 12:31:03] "GET /windy.html?spot=232554 HTTP/1.1" 200 -
-tel cha td 0 haut 253 large 412 info windy.app met trop de temps à répondre. Fermez et rouvrez cette page, ou ouvrez l'appli windy.app. liens [] hotes ['127.0.0.1:8123', 'windy.app']
-   ['console error Failed to load resource: the server responded with a status of 403 ()', 'PAS PLEIN']
-   
-127.0.0.1 - - [26/Dec/2026 12:31:38] "GET /windy.html?spot=476964 HTTP/1.1" 200 -
-g6 pas td 0 haut 163 large 1920 info windy.app met trop de temps à répondre. Fermez et rouvrez cette page, ou ouvrez l'appli windy.app. liens [] hotes ['127.0.0.1:8123', 'windy.app']
-   ['console error Failed to load resource: the server responded with a status of 403 ()', 'PAS PLEIN']
-   
+127.0.0.1 - - [26/Dec/2026 12:32:50] "GET /windy.html?spot=476964 HTTP/1.1" 200 -
+127.0.0.1 - - [26/Dec/2026 12:32:50] code 404, message File not found
+127.0.0.1 - - [26/Dec/2026 12:32:50] "GET /favicon.ico HTTP/1.1" 404 -
+200 https://windy.app/widgets-code/forecast/windy_forecast_async.js {'server': 'cloudflare', 'cf-mitigated': None, 'cf-ray': 'a7001c4d19861d4c-IAD', 'content-type': 'text/javascript', 'access-control-allow-origin': None}
+403 https://windy.app/widgets-code/forecast/manifest.json {'server': 'cloudflare', 'cf-mitigated': 'challenge', 'cf-ray': 'a7001c4d8af927eb-IAD', 'content-type': 'text/html; charset=UTF-8', 'access-control-allow-origin': '*'}
+   corps : <!DOCTYPE html><html lang="en-US"><head><title>Just a moment...</title><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=Edge"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scal
