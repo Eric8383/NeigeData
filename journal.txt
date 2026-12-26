@@ -1,7 +1,4 @@
-Passage du 26/12/2026 09:44 - historique depuis 2025-06-26
-Open-Meteo, archives 2025-06-26 à 2025-12-25 : 183 jours
-Open-Meteo, archives 2025-12-26 à 2026-06-26 : 183 jours
-Open-Meteo, archives 2026-06-27 à 2026-12-25 : 182 jours
+Passage du 26/12/2026 09:46 - historique depuis 2025-06-26
 Météo-France : 33 fichiers
   fichier https://meteofrance.s3.sbg.io.cloud.ovh.net/data/OBS/NIVOSE/nivo_2026.csv.gz modifié 2026-12-24T06:30:09+00:00
   nivo_2026 : 9569 lignes, colonnes ['lat', 'lon', 'geo_id_wmo', 'Altitude', 'geo_id_wigos', 'name', 'reference_time', 'insert_time', 'validity_time', 'dd', 'ff', 't', 'td', 'u', 'ww', 'w1', 'w2', 'n', 'nbas', 'hbas', 'cl', 'cm', 'ch', 'rr24', 'tn12', 'tn24', 'tx12', 'tx24', 'ht_neige', 'ssfrai', 'perssfrai', 'phenspe1', 'phenspe2', 'nnuage1', 't_neige', 'etat_neige', 'prof_sonde', 'nuage_val', 'chasse_neige', 'aval_descr', 'aval_genre', 'aval_depart', 'aval_expo', 'aval_risque', 'dd_alti', 'ff_alti', 'ht_neige_alti', 'neige_fraiche', 'teneur_eau', 'grain_predom', 'grain_nombre', 'grain_diametr', 'homogeneite', 'm_vol_neige']
@@ -13,21 +10,21 @@ Météo-France : 33 fichiers
   liste des stations : 124 lignes, colonnes ['Latitude', 'Longitude', 'ID', 'Altitude', 'Nom']
    exemple {'Latitude': '42.534667', 'Longitude': '2.143000', 'ID': '07990', 'Altitude': '1868', 'Nom': 'CAPCIR NORDIQUE'}
   autre fichier : OBSERVATIONS_Descriptif_Technique_Données_nivo.pdf https://static.data.gouv.fr/resources/archive-reseau-nivo-meteorologique/20260422-141132/observations-descriptif-technique-donnees-nivo-20260422.pdf
-colonnes retenues : station None date validity_time hauteur ht_neige fraîche ssfrai période perssfrai | lat lat lon lon alt Altitude nom name
+colonnes retenues : station geo_id_wmo date validity_time hauteur ht_neige fraîche ssfrai période perssfrai | lat lat lon lon alt Altitude nom name
 hauteur maximale lue 4.3 -> unité m
-ERREUR relevés Météo-France
-Traceback (most recent call last):
-  File "/home/runner/work/NeigeData/NeigeData/releve.py", line 248, in main
-    M = mesures(debut)
-  File "/home/runner/work/NeigeData/NeigeData/releve.py", line 142, in mesures
-    i, d = str(l[ci]).strip().zfill(5), re.sub(r'\D', '', l[cd])[:12]
-               ~^^^^
-KeyError: None
-
-Pas de la Case : 548 jours estimés, 0 jours mesurés ; estimés [('2026-12-24', [0.0, 26.0, -6.1, 3.1]), ('2026-12-25', [0.0, 23.0, -0.9, 5.8])] mesurés []
-La Cabanasse : 548 jours estimés, 0 jours mesurés ; estimés [('2026-12-24', [0.0, 4.0, 0.7, 6.9]), ('2026-12-25', [0.0, 2.0, 2.0, 9.6])] mesurés []
-Bolquère : 548 jours estimés, 0 jours mesurés ; estimés [('2026-12-24', [0.0, 4.0, 1.0, 8.0]), ('2026-12-25', [0.0, 3.0, 3.1, 10.9])] mesurés []
-Font-Romeu : 548 jours estimés, 0 jours mesurés ; estimés [('2026-12-24', [0.0, 6.0, 0.9, 8.2]), ('2026-12-25', [0.0, 4.0, 4.7, 10.2])] mesurés []
-Vars : 548 jours estimés, 0 jours mesurés ; estimés [('2026-12-24', [0.0, 1.0, -0.5, 5.0]), ('2026-12-25', [0.0, 1.0, 0.1, 9.0])] mesurés []
-Chamonix : 548 jours estimés, 0 jours mesurés ; estimés [('2026-12-24', [0.0, 13.0, -0.1, 10.0]), ('2026-12-25', [0.0, 13.0, 6.5, 13.1])] mesurés []
-Écrit : 105 Ko. Erreurs : ['relevés Météo-France non lus']
+heures UTC et périodes (1/10 h) : [((8, None), 7053), ((7, None), 5878), ((9, None), 2224), ((6, None), 1938), ((12, -50.0), 884), ((11, -50.0), 540), ((13, -50.0), 515), ((10, None), 308), ((5, None), 155), ((10, -50.0), 82), ((11, None), 27), ((14, -50.0), 27)]
+périodes de neige fraîche : [(None, 18037), (-50.0, 2049)]
+111 stations avec relevés, 125 stations situées
+Pas de la Case : PORTE-PUYMORENS (07977, 2087.0 m, 4.7 km, 170 jours, dernier 2026-12-23); AX SAQUET (07972, 1997.0 m, 15.5 km, 151 jours, dernier 2026-12-22); Beille (07970, 1789.0 m, 20.5 km, 173 jours, dernier 2026-03-29); FONT-ROMEU-GALINERA (07980, 2144.0 m, 23.6 km, 142 jours, dernier 2026-03-28)
+La Cabanasse : ST PIERRE DELS FORCATS (07984, 2350.0 m, 3.9 km, 146 jours, dernier 2026-03-23); FONT-ROMEU-GALINERA (07980, 2144.0 m, 8.2 km, 142 jours, dernier 2026-03-28); Les Angles (07981, 2108.0 m, 9.4 km, 125 jours, dernier 2026-03-19); FORMIGUERE (07982, 1753.0 m, 14.4 km, 62 jours, dernier 2026-03-22)
+Bolquère : FONT-ROMEU-GALINERA (07980, 2144.0 m, 5.0 km, 142 jours, dernier 2026-03-28); Les Angles (07981, 2108.0 m, 7.7 km, 125 jours, dernier 2026-03-19); ST PIERRE DELS FORCATS (07984, 2350.0 m, 6.3 km, 146 jours, dernier 2026-03-23); FORMIGUERE (07982, 1753.0 m, 13.4 km, 62 jours, dernier 2026-03-22); PORTE-PUYMORENS (07977, 2087.0 m, 23.2 km, 170 jours, dernier 2026-12-23)
+Font-Romeu : FONT-ROMEU-GALINERA (07980, 2144.0 m, 3.7 km, 142 jours, dernier 2026-03-28); Les Angles (07981, 2108.0 m, 7.5 km, 125 jours, dernier 2026-03-19); ST PIERRE DELS FORCATS (07984, 2350.0 m, 8.0 km, 146 jours, dernier 2026-03-23); FORMIGUERE (07982, 1753.0 m, 13.4 km, 62 jours, dernier 2026-03-22); PORTE-PUYMORENS (07977, 2087.0 m, 21.1 km, 170 jours, dernier 2026-12-23); Mijanes (07976, 1530.0 m, 24.7 km, 62 jours, dernier 2026-03-08)
+Vars : VARS_NIVO (07929, 2222.0 m, 1.6 km, 177 jours, dernier 2026-12-23); RISOUL_NIVO (07715, 2050.0 m, 5.5 km, 182 jours, dernier 2026-12-23); MALJASSET_NIVO (07933, 1908.0 m, 13.1 km, 3 jours, dernier 2026-02-19); LES ORRES_NIVO (07923, 1895.0 m, 13.8 km, 196 jours, dernier 2026-12-23); CEILLAC_NIVO (07931, 1665.0 m, 13.2 km, 111 jours, dernier 2026-12-23); PRA LOUP_NIVO (07927, 2100.0 m, 25.0 km, 216 jours, dernier 2026-12-23)
+Chamonix : CHAMONIX-OBS (07499, 1043.0 m, 0.1 km, 151 jours, dernier 2026-12-23); LA FLEGERE (07470, 1850.0 m, 4.6 km, 240 jours, dernier 2026-12-23); LE TOUR NIVO (07873, 1478.0 m, 10.6 km, 14 jours, dernier 2026-02-14); Lognan (07908, 1970.0 m, 7.5 km, 181 jours, dernier 2026-12-21); Flaine (07856, 1620.0 m, 15.9 km, 206 jours, dernier 2026-12-23); LE TOUR BALME (07393, 2196.0 m, 13.3 km, 169 jours, dernier 2026-12-22); LES CARROZ KEDEUSAZ (07721, 1760.0 m, 19.5 km, 236 jours, dernier 2026-12-22)
+Pas de la Case : 548 jours estimés, 101 jours mesurés ; estimés [('2026-12-24', [0.0, 26.0, -6.1, 3.1]), ('2026-12-25', [0.0, 23.0, -0.9, 5.8])] mesurés [('2026-04-05', [292.0, 0.0]), ('2026-12-22', [30.0, 5.0]), ('2026-12-23', [51.0, 24.0])]
+La Cabanasse : 548 jours estimés, 79 jours mesurés ; estimés [('2026-12-24', [0.0, 4.0, 0.7, 6.9]), ('2026-12-25', [0.0, 2.0, 2.0, 9.6])] mesurés [('2026-03-20', [45.0, 0.0]), ('2026-03-21', [45.0, 0.0]), ('2026-03-23', [55.0, 10.0])]
+Bolquère : 548 jours estimés, 101 jours mesurés ; estimés [('2026-12-24', [0.0, 4.0, 1.0, 8.0]), ('2026-12-25', [0.0, 3.0, 3.1, 10.9])] mesurés [('2026-04-05', [292.0, 0.0]), ('2026-12-22', [30.0, 5.0]), ('2026-12-23', [51.0, 24.0])]
+Font-Romeu : 548 jours estimés, 101 jours mesurés ; estimés [('2026-12-24', [0.0, 6.0, 0.9, 8.2]), ('2026-12-25', [0.0, 4.0, 4.7, 10.2])] mesurés [('2026-04-05', [292.0, 0.0]), ('2026-12-22', [30.0, 5.0]), ('2026-12-23', [51.0, 24.0])]
+Vars : 548 jours estimés, 108 jours mesurés ; estimés [('2026-12-24', [0.0, 1.0, -0.5, 5.0]), ('2026-12-25', [0.0, 1.0, 0.1, 9.0])] mesurés [('2026-12-21', [115.0, 9.0]), ('2026-12-22', [117.0, 2.0]), ('2026-12-23', [117.0, None])]
+Chamonix : 548 jours estimés, 151 jours mesurés ; estimés [('2026-12-24', [0.0, 13.0, -0.1, 10.0]), ('2026-12-25', [0.0, 13.0, 6.5, 13.1])] mesurés [('2026-12-19', [5.0, 0.0]), ('2026-12-20', [9.0, 6.0]), ('2026-12-23', [8.0, 0.0])]
+Écrit : 121 Ko. Erreurs : aucune
