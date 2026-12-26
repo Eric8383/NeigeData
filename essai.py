@@ -1,5 +1,6 @@
 import subprocess, sys, os, threading, http.server, functools
 subprocess.run([sys.executable,'-m','pip','install','-q','--break-system-packages','playwright'],check=True)
+import site, importlib; site.addsitedir(site.getusersitepackages()); importlib.invalidate_caches()
 from playwright.sync_api import sync_playwright
 os.makedirs('windy',exist_ok=True)
 s=http.server.ThreadingHTTPServer(('127.0.0.1',8123),functools.partial(http.server.SimpleHTTPRequestHandler,directory='.')); threading.Thread(target=s.serve_forever,daemon=True).start()
