@@ -1,0 +1,7 @@
+  st : 124 lignes, colonnes ['Latitude', 'Longitude', 'ID', 'Altitude', 'Nom']
+   exemple {'Latitude': '42.534667', 'Longitude': '2.143000', 'ID': '07990', 'Altitude': '1868', 'Nom': 'CAPCIR NORDIQUE'}
+  échec 1 https://historical-forecast-api.open-meteo.com/v1/forecast?latitude=42.623667,44.561,44.616667,44.481667,44.671167,45.92 <urlopen error _ssl.c:1063: The handshake operation timed out>
+  échec 1 https://historical-forecast-api.open-meteo.com/v1/forecast?latitude=42.542,42.497,42.503,42.505,44.574,45.924&longitude= <urlopen error _ssl.c:1063: The handshake operation timed out>
+  échec 1 https://historical-forecast-api.open-meteo.com/v1/forecast?latitude=42.623667,44.561,44.616667,44.481667,44.671167,45.92 <urlopen error _ssl.c:1063: The handshake operation timed out>
+  échec 1 https://historical-forecast-api.open-meteo.com/v1/forecast?latitude=42.542,42.497,42.503,42.505,44.574,45.924&longitude= <urlopen error _ssl.c:1063: The handshake operation timed out>
+  échec 1 https://historical-forecast-api.open-meteo.com/v1/forecast?latitude=42.623667,44.561,44.616667,44.481667,44.671167,45.92 <urlopen error _ssl.c:1063: The handshake operation timed out>
