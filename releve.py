@@ -168,7 +168,7 @@ def mesures(debut):
     dire('heures UTC et périodes (1/10 h) :', sorted(heures.items(), key=lambda x: -x[1])[:12])
     dire('périodes de neige fraîche :', sorted(periodes.items(), key=lambda x: -x[1])[:6])
     dire(len(par), 'stations avec relevés,', len(stations), 'stations situées')
-    out, limite = {}, (AUJ - dt.timedelta(days=21)).isoformat()
+    out = {}
     for s in SECTEURS:
         C = []
         for i, jours in par.items():
@@ -182,12 +182,10 @@ def mesures(debut):
             C.append((dist + abs((st['alt'] or s['alt']) - s['alt']) / 100, i, st, round(dist, 1), len(avec), avec[-1]))
         C.sort(key=lambda c: c[0])
         dire(s['nom'], ':', '; '.join(f"{c[2]['nom']} ({c[1]}, {c[2]['alt']} m, {c[3]} km, {c[4]} jours, dernier {c[5]})" for c in C[:7]) or 'aucune station')
-        # la plus proche qui a relevé quelque chose dans les 21 derniers jours, sinon la plus proche assez fournie
-        choix = next((c for c in C if c[5] >= limite), None) or next((c for c in C if c[4] >= 30), None)
-        if choix:
-            _, i, st, dist, _, der = choix
-            out[s['id']] = dict(station=dict(id=i, nom=st['nom'], alt=st['alt'], km=dist, dernier=der),
-                                jours={j: [v[1], v[2]] for j, v in sorted(par[i].items()) if j >= debut.isoformat()})
+        # jusqu'à 4 stations, de la plus proche à la plus éloignée, chacune avec sa propre série (jamais mélangées)
+        out[s['id']] = [dict(id=i, nom=st['nom'], alt=st['alt'], km=dist, dernier=der,
+                             j={j: [v[1], v[2]] for j, v in sorted(par[i].items()) if j >= debut.isoformat()})
+                        for _, i, st, dist, nb, der in C if nb >= 30][:4]
     return out
 
 
@@ -222,7 +220,7 @@ def main():
     S = {}
     for s in SECTEURS:
         v = ancien['secteurs'].get(s['id']) or {}
-        S[s['id']] = dict(nom=s['nom'], alt=s['alt'], station=None, e=dict(v.get('e') or {}), p=dict(v.get('p') or {}), m={})
+        S[s['id']] = dict(nom=s['nom'], alt=s['alt'], e=dict(v.get('e') or {}), p=dict(v.get('p') or {}), m=[])
     erreurs = []
     # 1. remplissage des jours manquants (premier passage : 18 mois), par tranches de 6 mois
     hier = AUJ - dt.timedelta(days=1)
@@ -261,26 +259,33 @@ def main():
         erreurs.append('relevés Météo-France non lus')
     for i in S:
         vieux = ancien['secteurs'].get(i) or {}
-        if i in M:
-            meme = (vieux.get('station') or {}).get('id') == M[i]['station']['id']
-            S[i]['station'] = M[i]['station']
-            S[i]['m'] = {**((vieux.get('m') or {}) if meme else {}), **M[i]['jours']}
-        elif vieux.get('station'):
-            S[i]['station'], S[i]['m'] = vieux['station'], vieux['m']
-        for c in 'emp':
+        neuves = M.get(i) or []
+        vieilles = {x['id']: x for x in vieux.get('m') or [] if isinstance(x, dict)}
+        for x in neuves:                                   # garde les jours déjà lus que Météo-France aurait retirés
+            x['j'] = dict(sorted({**(vieilles.get(x['id']) or {}).get('j', {}), **x['j']}.items()))
+        S[i]['m'] = neuves or list(vieilles.values())
+        for x in S[i]['m']:
+            x['j'] = {j: v for j, v in x['j'].items() if j >= limite.isoformat()}
+        for c in 'ep':
             S[i][c] = {j: v for j, v in sorted(S[i][c].items()) if j >= limite.isoformat()}
-        dire(S[i]['nom'], ':', len(S[i]['e']), 'jours estimés,', len(S[i]['m']), 'jours mesurés ; estimés', list(S[i]['e'].items())[-2:], 'mesurés', list(S[i]['m'].items())[-3:])
+        dire(S[i]['nom'], ':', len(S[i]['e']), 'jours estimés, dernier', list(S[i]['e'].items())[-1:], '; mesurés', [(x['nom'], len(x['j']), list(x['j'].items())[-1:]) for x in S[i]['m']])
     if not all(S[i]['e'] for i in S):
         dire('ÉCHEC : pas de données estimées, fichier précédent gardé.', erreurs)
         return 1
     d = dict(format=1, maj=dt.datetime.now(PARIS).isoformat(timespec='minutes'), debut=min(min(S[i]['e']) for i in S), erreurs=erreurs,
              legende=dict(e='estimé Open-Meteo : [neige tombée cm, hauteur au sol cm, température min °C, température max °C]',
-                          m='mesuré Météo-France : [hauteur au sol cm, neige fraîche cm]', p='prévu 1, 3 et 7 jours avant : cm'),
+                          m='mesuré Météo-France, par station : jour -> [hauteur au sol cm, neige fraîche du jour cm]', p='prévu 1, 3 et 7 jours avant : cm'),
              sources='Météo-France, réseau nivo-météorologique (Licence Ouverte 2.0) ; Open-Meteo (CC BY 4.0)', secteurs=S)
     json.dump(d, open(FICHIER, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-    recent = (AUJ - dt.timedelta(days=15)).isoformat()
-    json.dump(dict(format=1, maj=d['maj'], secteurs={i: dict(station=S[i]['station'], m={j: v for j, v in S[i]['m'].items() if j >= recent}) for i in S}),
-              open('resume.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    # petit fichier pour le widget : station proche (10 km) qui relève en ce moment (10 jours), et la plus proche au-delà
+    recent, frais, R = (AUJ - dt.timedelta(days=15)).isoformat(), (AUJ - dt.timedelta(days=10)).isoformat(), {}
+    for i in S:
+        A = [x for x in S[i]['m'] if x['dernier'] >= frais]
+        pres, loin = next((x for x in A if x['km'] <= 10), None), next((x for x in A if x['km'] > 10), None)
+        court = lambda x: x and dict(nom=x['nom'], alt=x['alt'], km=x['km'], j={j: v for j, v in x['j'].items() if j >= recent})
+        R[i] = dict(pres=court(pres), loin=None if pres else court(loin))
+        dire('  widget', S[i]['nom'], R[i])
+    json.dump(dict(format=1, maj=d['maj'], secteurs=R), open('resume.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     dire('Écrit :', os.path.getsize(FICHIER) // 1024, 'Ko. Erreurs :', erreurs or 'aucune')
     return 0
 
