@@ -1,4 +1,30 @@
-Traceback (most recent call last):
-  File "/home/runner/work/NeigeData/NeigeData/essai.py", line 3, in <module>
-    from playwright.sync_api import sync_playwright
-ModuleNotFoundError: No module named 'playwright'
+127.0.0.1 - - [26/Dec/2026 12:28:06] "GET /windy.html?spot=476964 HTTP/1.1" 200 -
+127.0.0.1 - - [26/Dec/2026 12:28:06] code 404, message File not found
+127.0.0.1 - - [26/Dec/2026 12:28:06] "GET /favicon.ico HTTP/1.1" 404 -
+tel pas td 0 haut 253 large 412 info windy.app met trop de temps à répondre. Fermez et rouvrez cette page, ou ouvrez l'appli windy.app. liens [] hotes ['127.0.0.1:8123', 'windy.app']
+   ['console error Failed to load resource: the server responded with a status of 404 (File not found)', 'console error Failed to load resource: the server responded with a status of 403 ()', 'PAS PLEIN']
+   
+127.0.0.1 - - [26/Dec/2026 12:28:42] "GET /windy.html?lat=42.497&lng=2.106 HTTP/1.1" 200 -
+tel cab td 0 haut 253 large 412 info windy.app met trop de temps à répondre. Fermez et rouvrez cette page, ou ouvrez l'appli windy.app. liens [] hotes ['127.0.0.1:8123', 'windy.app']
+   ['console error Failed to load resource: the server responded with a status of 403 ()', 'PAS PLEIN']
+   
+127.0.0.1 - - [26/Dec/2026 12:29:17] "GET /windy.html?lat=42.503&lng=2.064 HTTP/1.1" 200 -
+tel bol td 0 haut 253 large 412 info windy.app met trop de temps à répondre. Fermez et rouvrez cette page, ou ouvrez l'appli windy.app. liens [] hotes ['127.0.0.1:8123', 'windy.app']
+   ['console error Failed to load resource: the server responded with a status of 403 ()', 'PAS PLEIN']
+   
+127.0.0.1 - - [26/Dec/2026 12:29:52] "GET /windy.html?spot=374954 HTTP/1.1" 200 -
+tel fon td 0 haut 253 large 412 info windy.app met trop de temps à répondre. Fermez et rouvrez cette page, ou ouvrez l'appli windy.app. liens [] hotes ['127.0.0.1:8123', 'windy.app']
+   ['console error Failed to load resource: the server responded with a status of 403 ()', 'PAS PLEIN']
+   
+127.0.0.1 - - [26/Dec/2026 12:30:27] "GET /windy.html?spot=454529 HTTP/1.1" 200 -
+tel var td 0 haut 253 large 412 info windy.app met trop de temps à répondre. Fermez et rouvrez cette page, ou ouvrez l'appli windy.app. liens [] hotes ['127.0.0.1:8123', 'windy.app']
+   ['console error Failed to load resource: the server responded with a status of 403 ()', 'PAS PLEIN']
+   
+127.0.0.1 - - [26/Dec/2026 12:31:03] "GET /windy.html?spot=232554 HTTP/1.1" 200 -
+tel cha td 0 haut 253 large 412 info windy.app met trop de temps à répondre. Fermez et rouvrez cette page, ou ouvrez l'appli windy.app. liens [] hotes ['127.0.0.1:8123', 'windy.app']
+   ['console error Failed to load resource: the server responded with a status of 403 ()', 'PAS PLEIN']
+   
+127.0.0.1 - - [26/Dec/2026 12:31:38] "GET /windy.html?spot=476964 HTTP/1.1" 200 -
+g6 pas td 0 haut 163 large 1920 info windy.app met trop de temps à répondre. Fermez et rouvrez cette page, ou ouvrez l'appli windy.app. liens [] hotes ['127.0.0.1:8123', 'windy.app']
+   ['console error Failed to load resource: the server responded with a status of 403 ()', 'PAS PLEIN']
+   
