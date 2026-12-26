@@ -1,0 +1,33 @@
+Passage du 26/12/2026 09:44 - historique depuis 2025-06-26
+Open-Meteo, archives 2025-06-26 à 2025-12-25 : 183 jours
+Open-Meteo, archives 2025-12-26 à 2026-06-26 : 183 jours
+Open-Meteo, archives 2026-06-27 à 2026-12-25 : 182 jours
+Météo-France : 33 fichiers
+  fichier https://meteofrance.s3.sbg.io.cloud.ovh.net/data/OBS/NIVOSE/nivo_2026.csv.gz modifié 2026-12-24T06:30:09+00:00
+  nivo_2026 : 9569 lignes, colonnes ['lat', 'lon', 'geo_id_wmo', 'Altitude', 'geo_id_wigos', 'name', 'reference_time', 'insert_time', 'validity_time', 'dd', 'ff', 't', 'td', 'u', 'ww', 'w1', 'w2', 'n', 'nbas', 'hbas', 'cl', 'cm', 'ch', 'rr24', 'tn12', 'tn24', 'tx12', 'tx24', 'ht_neige', 'ssfrai', 'perssfrai', 'phenspe1', 'phenspe2', 'nnuage1', 't_neige', 'etat_neige', 'prof_sonde', 'nuage_val', 'chasse_neige', 'aval_descr', 'aval_genre', 'aval_depart', 'aval_expo', 'aval_risque', 'dd_alti', 'ff_alti', 'ht_neige_alti', 'neige_fraiche', 'teneur_eau', 'grain_predom', 'grain_nombre', 'grain_diametr', 'homogeneite', 'm_vol_neige']
+   exemple {'lat': '45.160833', 'lon': '6.4635', 'geo_id_wmo': '7922', 'Altitude': '2295', 'geo_id_wigos': '0-250-0-73306403', 'name': 'Valloire', 'insert_time': '2026-12-23T14:38:45Z', 'validity_time': '2026-12-23T13:49:00Z', 'dd': '0', 'ff': '0.0', 't': '267.45', 'td': '266.5', 'u': '93', 'ww': '45', 'w1': '4', 'w2': '4', 'n': '9', 'ht_neige': '0.45', 'ssfrai': '0.0', 'perssfrai': '-50', 'phenspe1': '750', 'phenspe2': '3100', 't_neige': '270.75', 'prof_sonde': '0', 'aval_risque': '3', 'dd_alti': '310', 'ff_alti': '2', 'grain_predom': '2', 'grain_nombre': '3'}
+  fichier https://meteofrance.s3.sbg.io.cloud.ovh.net/data/OBS/NIVOSE/nivo_2025.csv.gz modifié 2026-08-06T15:43:15+00:00
+  nivo_2025 : 10517 lignes, colonnes ['lat', 'lon', 'geo_id_wmo', 'Altitude', 'geo_id_wigos', 'name', 'reference_time', 'insert_time', 'validity_time', 'dd', 'ff', 't', 'td', 'u', 'ww', 'w1', 'w2', 'n', 'nbas', 'hbas', 'cl', 'cm', 'ch', 'rr24', 'tn12', 'tn24', 'tx12', 'tx24', 'ht_neige', 'ssfrai', 'perssfrai', 'phenspe1', 'phenspe2', 'nnuage1', 't_neige', 'etat_neige', 'prof_sonde', 'nuage_val', 'chasse_neige', 'aval_descr', 'aval_genre', 'aval_depart', 'aval_expo', 'aval_risque', 'dd_alti', 'ff_alti', 'ht_neige_alti', 'neige_fraiche', 'teneur_eau', 'grain_predom', 'grain_nombre', 'grain_diametr', 'homogeneite', 'm_vol_neige']
+   exemple {'lat': '42.623667', 'lon': '2.068333', 'geo_id_wmo': '7982', 'Altitude': '1753', 'geo_id_wigos': '0-250-0-66082400', 'name': 'FORMIGUERE', 'insert_time': '2025-12-31T16:08:22Z', 'validity_time': '2025-12-31T10:49:00Z', 'dd': '0', 'ff': '0.0', 't': '277.55', 'td': '266.93', 'u': '46', 'ww': '0', 'w1': '0', 'w2': '3', 'n': '0', 'ht_neige': '0.5', 'ssfrai': '0.0', 'perssfrai': '-50', 'phenspe1': '750', 'phenspe2': '3100', 't_neige': '265.85', 'prof_sonde': '0', 'chasse_neige': '9', 'aval_risque': '2', 'dd_alti': '310', 'ff_alti': '7', 'grain_predom': '1', 'grain_nombre': '2', 'homogeneite': '1', 'm_vol_neige': '200'}
+  autre fichier : OBSERVATIONS_liste_postes_nivo.csv https://static.data.gouv.fr/resources/archive-reseau-nivo-meteorologique/20260422-141208/observations-liste-postes-nivo-20250710.csv
+  liste des stations : 124 lignes, colonnes ['Latitude', 'Longitude', 'ID', 'Altitude', 'Nom']
+   exemple {'Latitude': '42.534667', 'Longitude': '2.143000', 'ID': '07990', 'Altitude': '1868', 'Nom': 'CAPCIR NORDIQUE'}
+  autre fichier : OBSERVATIONS_Descriptif_Technique_Données_nivo.pdf https://static.data.gouv.fr/resources/archive-reseau-nivo-meteorologique/20260422-141132/observations-descriptif-technique-donnees-nivo-20260422.pdf
+colonnes retenues : station None date validity_time hauteur ht_neige fraîche ssfrai période perssfrai | lat lat lon lon alt Altitude nom name
+hauteur maximale lue 4.3 -> unité m
+ERREUR relevés Météo-France
+Traceback (most recent call last):
+  File "/home/runner/work/NeigeData/NeigeData/releve.py", line 248, in main
+    M = mesures(debut)
+  File "/home/runner/work/NeigeData/NeigeData/releve.py", line 142, in mesures
+    i, d = str(l[ci]).strip().zfill(5), re.sub(r'\D', '', l[cd])[:12]
+               ~^^^^
+KeyError: None
+
+Pas de la Case : 548 jours estimés, 0 jours mesurés ; estimés [('2026-12-24', [0.0, 26.0, -6.1, 3.1]), ('2026-12-25', [0.0, 23.0, -0.9, 5.8])] mesurés []
+La Cabanasse : 548 jours estimés, 0 jours mesurés ; estimés [('2026-12-24', [0.0, 4.0, 0.7, 6.9]), ('2026-12-25', [0.0, 2.0, 2.0, 9.6])] mesurés []
+Bolquère : 548 jours estimés, 0 jours mesurés ; estimés [('2026-12-24', [0.0, 4.0, 1.0, 8.0]), ('2026-12-25', [0.0, 3.0, 3.1, 10.9])] mesurés []
+Font-Romeu : 548 jours estimés, 0 jours mesurés ; estimés [('2026-12-24', [0.0, 6.0, 0.9, 8.2]), ('2026-12-25', [0.0, 4.0, 4.7, 10.2])] mesurés []
+Vars : 548 jours estimés, 0 jours mesurés ; estimés [('2026-12-24', [0.0, 1.0, -0.5, 5.0]), ('2026-12-25', [0.0, 1.0, 0.1, 9.0])] mesurés []
+Chamonix : 548 jours estimés, 0 jours mesurés ; estimés [('2026-12-24', [0.0, 13.0, -0.1, 10.0]), ('2026-12-25', [0.0, 13.0, 6.5, 13.1])] mesurés []
+Écrit : 105 Ko. Erreurs : ['relevés Météo-France non lus']
