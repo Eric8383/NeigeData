@@ -1,7 +1,9 @@
 name: Relevé neige
 on:
   schedule:
-    - cron: '23 5,9,13,17 * * *'   # 4 fois par jour (06h23, 10h23, 14h23, 18h23 en hiver à Paris)
+    # GitHub saute parfois un passage programmé : un créneau toutes les 30 min de 4h à 20h UTC,
+    # mais le relevé ne se fait que si le dernier a plus de 3 heures (environ 5 par jour).
+    - cron: '13,43 4-20 * * *'
   push:
     branches: [main]
     paths: ['releve.py', '.github/workflows/releve.yml']
@@ -16,10 +18,20 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - name: Dernier relevé trop récent ?
+        id: age
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'PY'
+          import datetime as d, json, os
+          try: h = (d.datetime.now(d.timezone.utc) - d.datetime.fromisoformat(json.load(open('neige.json'))['maj'])).total_seconds() / 3600
+          except Exception: h = 99
+          print('faire=' + ('non' if os.environ['GITHUB_EVENT_NAME'] == 'schedule' and h < 3 else 'oui'))
+          PY
       - name: Relevés Météo-France et estimations Open-Meteo
+        if: steps.age.outputs.faire == 'oui'
         run: python3 releve.py
       - name: Enregistrer
-        if: always()
+        if: always() && steps.age.outputs.faire == 'oui'
         run: |
           git config user.name "releve-neige"
           git config user.email "releve@localhost"
