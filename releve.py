@@ -4,7 +4,8 @@
 Trois choses bien séparées, jamais mélangées :
   m : MESURÉ, relevés du réseau nivo-météorologique de Météo-France (Licence Ouverte 2.0), station la plus proche ;
   e : ESTIMÉ, modèles météo via Open-Meteo (CC BY 4.0), au point exact du secteur ;
-  p : PRÉVU, la prévision telle qu'elle était 1, 3 et 7 jours avant (gardée depuis le premier passage).
+  f : PRÉVU maintenant, 10 jours ;
+  p : PRÉVU AVANT, la prévision telle qu'elle était 1, 3 et 7 jours avant (gardée depuis le premier passage).
 
 Garde 5 ans. Au premier passage, remplit 18 mois en arrière. Rien n'est inventé : une donnée absente reste null.
 """
@@ -182,35 +183,83 @@ def mesures(debut):
             C.append((dist + abs((st['alt'] or s['alt']) - s['alt']) / 100, i, st, round(dist, 1), len(avec), avec[-1]))
         C.sort(key=lambda c: c[0])
         dire(s['nom'], ':', '; '.join(f"{c[2]['nom']} ({c[1]}, {c[2]['alt']} m, {c[3]} km, {c[4]} jours, dernier {c[5]})" for c in C[:7]) or 'aucune station')
-        # jusqu'à 4 stations, de la plus proche à la plus éloignée, chacune avec sa propre série (jamais mélangées)
-        out[s['id']] = [dict(id=i, nom=st['nom'], alt=st['alt'], km=dist, dernier=der,
+        # 4 stations les plus proches, plus la plus proche qui relève en ce moment ; chacune sa série, jamais mélangées
+        B = [c for c in C if c[4] >= 30]
+        frais = (AUJ - dt.timedelta(days=10)).isoformat()
+        B = B[:4] + [c for c in B[4:] if c[5] >= frais][:0 if any(c[5] >= frais for c in B[:4]) else 1]
+        out[s['id']] = [dict(id=i, nom=beau(st['nom']), alt=round(st['alt'] or 0), km=dist, dernier=der,
                              j={j: [v[1], v[2]] for j, v in sorted(par[i].items()) if j >= debut.isoformat()})
-                        for _, i, st, dist, nb, der in C if nb >= 30][:4]
+                        for _, i, st, dist, nb, der in B]
     return out
 
 
-# ---------- Estimé et prévu : Open-Meteo ----------
+# ---------- Estimé et prévu : Open-Meteo, avec un calcul de neige réglé sur les mesures ----------
+# La « neige tombée » brute d'Open-Meteo ne donne que 45 % de ce que mesurent les stations (2 509 cm contre 5 633,
+# 15 stations, 1 432 jours, juin 2025 à décembre 2026). Calcul retenu, à partir de la pluie/neige et de la température
+# heure par heure à l'altitude du lieu : 5 735 cm sur les mêmes jours. Hauteur au sol : écart moyen 35 cm (42 pour le modèle brut).
 POINTS = '&'.join(f"{k}=" + ','.join(str(s[c]) for s in SECTEURS) for k, c in (('latitude', 'lat'), ('longitude', 'lon'), ('elevation', 'alt')))
-VARS = '&hourly=snow_depth&daily=snowfall_sum,temperature_2m_max,temperature_2m_min&timezone=Europe%2FParis'
+HEURES = '&hourly=temperature_2m,precipitation&timezone=Europe%2FParis'
 
 
-def meteo(url):
+def part_neige(t, seuil=0.5):
+    return max(0.0, min(1.0, (seuil + 1 - t) / 2))
+
+
+def volume(t):   # cm de neige fraîche pour 1 mm d'eau : plus légère quand il fait froid
+    return 1.0 if t > -1 else 1.25 if t > -5 else 1.6
+
+
+def meteo(url, etats):
+    """Par secteur : {jour: [neige tombée cm, hauteur au sol à midi cm, min, max]} ; etats[i][jour] = manteau à minuit."""
     o = lire(url)
     if not o:
-        return None
-    a = lambda q, m=1: None if q is None else round(q * m, 1)
-    out = {}
-    for s, x in zip(SECTEURS, json.loads(o)):
-        d, h, r = x['daily'], x['hourly']['snow_depth'], {}
-        for k, j in enumerate(d['time']):
-            v = h[k * 24 + 12] if k * 24 + 12 < len(h) else None
-            r[j] = [a(d['snowfall_sum'][k]), a(v, 100), a(d['temperature_2m_min'][k]), a(d['temperature_2m_max'][k])]
+        return None, None
+    X, out = json.loads(o), {}
+    for s, x in zip(SECTEURS, X):
+        h, r, E = x['hourly'], {}, etats.setdefault(s['id'], {})
+        J = sorted({q[:10] for q in h['time']})
+        W, H = E.get(J[0], (0.0, 0.0))
+        for k, j in enumerate(J):
+            E[j] = (round(W, 2), round(H, 2))
+            T, P, n, midi = [], h['precipitation'][k * 24:k * 24 + 24], 0.0, None
+            for q in range(24):
+                t = h['temperature_2m'][k * 24 + q] if k * 24 + q < len(h['temperature_2m']) else None
+                p = (P[q] or 0) if q < len(P) else 0
+                if t is not None:
+                    T.append(t)
+                    n += p * part_neige(t) * volume(t)
+                    f = p * part_neige(t, 1.0)
+                    W, H = W + f, H + f * volume(t)
+                    if W > 0:                                      # fonte (2 mm par degré et par jour) puis tassement
+                        m = min(W, max(0, t) * 2 / 24)
+                        H, W = H * (1 - m / W), W - m
+                        if W > .01 and H > .01:
+                            d = W / H * 100
+                            d = max(d, d + (300 - d) * (1 - math.exp(-1 / 960)))
+                            H = W / d * 100
+                        else:
+                            W = H = 0.0
+                if q == 12:
+                    midi = H
+            r[j] = [round(n, 1), round(midi, 1), round(min(T), 1), round(max(T), 1)] if T else [None] * 4
         out[s['id']] = r
-    return out
+    return out, X
+
+
+NOMS = {'PORTE-PUYMORENS': 'Porté-Puymorens', 'AX SAQUET': 'Ax, le Saquet', 'Beille': 'Plateau de Beille', 'FONT-ROMEU-GALINERA': 'Font-Romeu, Gallinera',
+        'ST PIERRE DELS FORCATS': "Saint-Pierre-dels-Forcats", 'FORMIGUERE': 'Formiguères', 'VARS_NIVO': 'Vars, domaine', 'RISOUL_NIVO': 'Risoul',
+        'LES ORRES_NIVO': 'Les Orres', 'CEILLAC_NIVO': 'Ceillac', 'CHAMONIX-OBS': 'Chamonix, ville', 'LA FLEGERE': 'La Flégère', 'Lognan': 'Lognan, Grands Montets'}
+
+
+def beau(n):
+    return NOMS.get(n) or n.replace('_NIVO', '').replace('_', ' ').strip().title()
 
 
 def main():
     ancien = json.load(open(FICHIER, encoding='utf-8')) if os.path.exists(FICHIER) else {'secteurs': {}}
+    if ancien.get('format') != 2:                          # changement de calcul : estimations refaites, mesures gardées
+        for v in ancien['secteurs'].values():
+            v['e'], v['p'] = {}, {}
     limite = AUJ - dt.timedelta(days=round(365.25 * GARDE_ANS))
     m = AUJ.year * 12 + AUJ.month - 1 - REMPLIS_MOIS
     debut = dt.date(m // 12, m % 12 + 1, min(AUJ.day, 28))
@@ -222,33 +271,44 @@ def main():
         v = ancien['secteurs'].get(s['id']) or {}
         S[s['id']] = dict(nom=s['nom'], alt=s['alt'], e=dict(v.get('e') or {}), p=dict(v.get('p') or {}), m=[])
     erreurs = []
+    etats = {i: {j: tuple(v) for j, v in ((ancien['secteurs'].get(i) or {}).get('etat') or {}).items()} for i in S}
     # 1. remplissage des jours manquants (premier passage : 18 mois), par tranches de 6 mois
     hier = AUJ - dt.timedelta(days=1)
     tous = (debut + dt.timedelta(days=i) for i in range((hier - debut).days + 1))
     a = next((d for d in tous if any(d.isoformat() not in S[i]['e'] for i in S)), None)
     while a and (hier - a).days >= 13:
         b = min(a + dt.timedelta(days=182), hier)
-        r = meteo(f'https://historical-forecast-api.open-meteo.com/v1/forecast?{POINTS}{VARS}&start_date={a}&end_date={b}')
+        r, _ = meteo(f'https://historical-forecast-api.open-meteo.com/v1/forecast?{POINTS}{HEURES}&start_date={a}&end_date={b}', etats)
         if not r:
             erreurs.append(f'archives du {a} au {b} illisibles')
             break
         for i in r:
             S[i]['e'].update(r[i])
         dire('Open-Meteo, archives', a, 'à', b, ':', len(r['pas']), 'jours')
-        a = b + dt.timedelta(days=1)
+        if b >= hier:
+            break
+        a = b                                                  # un jour de recouvrement : le manteau repart de l'état gardé
         time.sleep(2)
-    # 2. les 14 derniers jours et la prévision du moment
-    r = meteo(f'https://api.open-meteo.com/v1/forecast?{POINTS}{VARS}&past_days=14&forecast_days=11')
+    # 2. les 10 derniers jours et la prévision à 10 jours
+    r, X = meteo(f'https://api.open-meteo.com/v1/forecast?{POINTS}{HEURES}&current=temperature_2m&daily=precipitation_probability_max,wind_gusts_10m_max,precipitation_sum&past_days=10&forecast_days=11', etats)
     if not r:
         erreurs.append('prévision Open-Meteo illisible')
+        for i in S:
+            S[i]['f'], S[i]['t'] = (ancien['secteurs'].get(i) or {}).get('f') or {}, None
     else:
-        for i in r:
+        for i, x in zip(r, X):
+            q = {j: [x['daily'][c][k] for c in ('precipitation_probability_max', 'wind_gusts_10m_max', 'precipitation_sum')] for k, j in enumerate(x['daily']['time'])}
+            S[i]['t'], S[i]['f'] = x.get('current', {}).get('temperature_2m'), {}
             for j, v in r[i].items():
                 k = (dt.date.fromisoformat(j) - AUJ).days
                 if k < 0:
                     S[i]['e'][j] = v
-                elif k in (1, 3, 7) and v[0] is not None:
-                    S[i]['p'].setdefault(j, {}).setdefault(str(k), v[0])   # la première prévision du jour
+                else:
+                    S[i]['f'][j] = v + q[j]
+                    if k in (1, 3, 7) and v[0] is not None:
+                        S[i]['p'].setdefault(j, {}).setdefault(str(k), v[0])   # la première prévision du jour
+    for i in S:
+        S[i]['etat'] = {j: etats[i][j] for j in sorted(etats[i]) if (AUJ - dt.timedelta(days=25)).isoformat() <= j <= AUJ.isoformat()}
     # 3. les vrais relevés
     try:
         M = mesures(debut)
@@ -272,20 +332,25 @@ def main():
     if not all(S[i]['e'] for i in S):
         dire('ÉCHEC : pas de données estimées, fichier précédent gardé.', erreurs)
         return 1
-    d = dict(format=1, maj=dt.datetime.now(PARIS).isoformat(timespec='minutes'), debut=min(min(S[i]['e']) for i in S), erreurs=erreurs,
-             legende=dict(e='estimé Open-Meteo : [neige tombée cm, hauteur au sol cm, température min °C, température max °C]',
+    d = dict(format=2, maj=dt.datetime.now(PARIS).isoformat(timespec='minutes'), debut=min(min(S[i]['e']) for i in S), erreurs=erreurs,
+             legende=dict(e='estimé (Open-Meteo, calcul réglé sur les stations) : [neige tombée cm, hauteur au sol cm, température min °C, max °C]', f='prévu : idem + [probabilité de précipitations %, rafales km/h, précipitations mm]',
                           m='mesuré Météo-France, par station : jour -> [hauteur au sol cm, neige fraîche du jour cm]', p='prévu 1, 3 et 7 jours avant : cm'),
              sources='Météo-France, réseau nivo-météorologique (Licence Ouverte 2.0) ; Open-Meteo (CC BY 4.0)', secteurs=S)
     json.dump(d, open(FICHIER, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-    # petit fichier pour le widget : station proche (10 km) qui relève en ce moment (10 jours), et la plus proche au-delà
-    recent, frais, R = (AUJ - dt.timedelta(days=15)).isoformat(), (AUJ - dt.timedelta(days=10)).isoformat(), {}
+    # petit fichier pour le widget : 10 jours avant et après, et la station qui relève en ce moment (moins de 10 jours)
+    frais, R = (AUJ - dt.timedelta(days=10)).isoformat(), {}
     for i in S:
-        A = [x for x in S[i]['m'] if x['dernier'] >= frais]
+        A = [x for x in S[i]['m'] if any(v[0] is not None and j >= frais for j, v in x['j'].items())]
+        def court(x):
+            if not x:
+                return None
+            j = max(j for j, v in x['j'].items() if v[0] is not None)
+            return dict(nom=x['nom'], alt=x['alt'], km=x['km'], jour=j, h=x['j'][j][0], n={k: v[1] for k, v in x['j'].items() if k >= frais and v[1] is not None})
         pres, loin = next((x for x in A if x['km'] <= 10), None), next((x for x in A if x['km'] > 10), None)
-        court = lambda x: x and dict(nom=x['nom'], alt=x['alt'], km=x['km'], j={j: v for j, v in x['j'].items() if j >= recent})
-        R[i] = dict(pres=court(pres), loin=None if pres else court(loin))
-        dire('  widget', S[i]['nom'], R[i])
-    json.dump(dict(format=1, maj=d['maj'], secteurs=R), open('resume.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+        R[i] = dict(t=S[i]['t'], pres=court(pres), loin=None if pres else court(loin),
+                    j={j: v[:4] for j, v in list(S[i]['e'].items())[-10:] + list(S[i]['f'].items())})
+        dire('  widget', S[i]['nom'], json.dumps(R[i], ensure_ascii=False)[:420])
+    json.dump(dict(format=2, maj=d['maj'], secteurs=R), open('resume.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     dire('Écrit :', os.path.getsize(FICHIER) // 1024, 'Ko. Erreurs :', erreurs or 'aucune')
     return 0
 
