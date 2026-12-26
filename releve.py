@@ -127,14 +127,14 @@ def mesures(debut):
                     dire('   liste illisible', type(x).__name__, x)
     if not obs:
         return {}
-    ci = colonne(obs, 'numer_sta', r'id.*sta.*|.*omm.*|id.*|num.*')
-    cd = colonne(obs, 'date', 'validity_time', r'.*date.*|.*time.*')
+    ci = colonne(obs, 'numer_sta', 'geo_id_wmo', r'id.*sta.*|.*omm.*|id.*|num.*')
+    cd = colonne(obs, 'validity_time', 'date', r'.*date.*|.*time.*')
     ch = colonne(obs, 'ht_neige', 'HTN', r'HNEige', r'.*neige_tot.*')
     cn = colonne(obs, 'ssfrai', r'NIVneige', r'.*frai.*')
     cp = colonne(obs, 'perssfrai', r'per.*frai.*')
     cla, clo, cal, cno = colonne(obs, r'lat.*'), colonne(obs, r'lon.*'), colonne(obs, 'haut_sta', r'alt.*'), colonne(obs, r'nom.*|name.*')
     dire('colonnes retenues : station', ci, 'date', cd, 'hauteur', ch, 'fraîche', cn, 'période', cp, '| lat', cla, 'lon', clo, 'alt', cal, 'nom', cno)
-    par, periodes = {}, {}
+    par, periodes, heures = {}, {}, {}
     vmax = max((nombre(l[ch]) or 0) for l in obs)
     f = 100 if vmax < 15 else 1
     dire('hauteur maximale lue', vmax, '-> unité', 'm' if f == 100 else 'cm')
@@ -154,10 +154,18 @@ def mesures(debut):
             n = None
         if h is None and n is None:
             continue
-        # un relevé par jour : celui du matin (le plus proche de 8 h UTC), où la neige fraîche porte sur 24 h
-        k, e = par.setdefault(i, {}), abs(heure - 8)
-        if jour not in k or e < k[jour][0]:
-            k[jour] = (e, None if h is None else round(h * f, 1), None if n is None else round(n * f, 1))
+        par.setdefault(i, {}).setdefault(jour, []).append((d, h, n, abs(per) / 10 if per else None))
+        heures[(heure, per)] = heures.get((heure, per), 0) + 1
+    # par jour : dernière hauteur lue ; neige fraîche = somme des relevés du jour, dont les périodes se suivent
+    # (matin : depuis la veille ; après-midi : depuis le matin). Si les périodes dépassent 26 h : le relevé le plus long.
+    for i in par:
+        for jour, O in par[i].items():
+            O = [o for k, o in enumerate(sorted(O)) if o[0] not in {x[0] for x in sorted(O)[:k]}]
+            H = [o[1] for o in O if o[1] is not None]
+            N = [(o[3] or 0, o[2]) for o in O if o[2] is not None]
+            n = None if not N else sum(x[1] for x in N) if sum(x[0] for x in N) <= 26 else max(N)[1]
+            par[i][jour] = (0, round(H[-1] * f, 1) if H else None, None if n is None else round(n * f, 1))
+    dire('heures UTC et périodes (1/10 h) :', sorted(heures.items(), key=lambda x: -x[1])[:12])
     dire('périodes de neige fraîche :', sorted(periodes.items(), key=lambda x: -x[1])[:6])
     dire(len(par), 'stations avec relevés,', len(stations), 'stations situées')
     out, limite = {}, (AUJ - dt.timedelta(days=21)).isoformat()
@@ -270,6 +278,9 @@ def main():
                           m='mesuré Météo-France : [hauteur au sol cm, neige fraîche cm]', p='prévu 1, 3 et 7 jours avant : cm'),
              sources='Météo-France, réseau nivo-météorologique (Licence Ouverte 2.0) ; Open-Meteo (CC BY 4.0)', secteurs=S)
     json.dump(d, open(FICHIER, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    recent = (AUJ - dt.timedelta(days=15)).isoformat()
+    json.dump(dict(format=1, maj=d['maj'], secteurs={i: dict(station=S[i]['station'], m={j: v for j, v in S[i]['m'].items() if j >= recent}) for i in S}),
+              open('resume.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     dire('Écrit :', os.path.getsize(FICHIER) // 1024, 'Ko. Erreurs :', erreurs or 'aucune')
     return 0
 

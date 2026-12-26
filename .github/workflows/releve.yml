@@ -23,6 +23,6 @@ jobs:
         run: |
           git config user.name "releve-neige"
           git config user.email "releve@localhost"
-          for f in neige.json journal.txt; do [ -f "$f" ] && git add "$f"; done
+          for f in neige.json resume.json journal.txt; do [ -f "$f" ] && git add "$f"; done
           git diff --cached --quiet || git commit -qm "Relevé du $(TZ=Europe/Paris date '+%d/%m/%Y %Hh%M') [skip ci]"
           git pull -q --rebase && git push -q
