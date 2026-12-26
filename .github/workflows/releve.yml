@@ -1,5 +1,5 @@
 name: Essai de calcul
-on: {push: {branches: [essai], paths: ['webcams.py']}}
+on: {push: {branches: [essai], paths: ['essai.py']}}
 permissions: {contents: write}
 jobs:
   essai:
@@ -8,5 +8,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: {ref: essai}
-      - run: python3 webcams.py
-      - run: git config user.name releve-neige && git config user.email releve@localhost && git add webcams.txt img && git commit -qm "essai [skip ci]" && git push -q
+      - run: python3 essai.py > trace.log 2>&1 || true
+      - run: git config user.name releve-neige && git config user.email releve@localhost && git add -A && git commit -qm "essai [skip ci]" && git push -q

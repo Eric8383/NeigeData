@@ -8,7 +8,7 @@ t=releve.table(releve.lire('https://static.data.gouv.fr/resources/archive-reseau
 st={l['ID'].zfill(5):(float(l['Latitude']),float(l['Longitude']),float(l['Altitude'])) for l in t}
 for x in d['secteurs'].values():
     for m in x['m']: P['m:'+m['id']]=st[m['id']]
-K=list(P); out={}
+open('trace.txt','w').write(str(P)); K=list(P); out={}
 for a,b in (('2025-06-26','2025-12-25'),('2025-12-26','2026-06-25'),('2026-06-26','2026-12-25')):
     for c in range(0,len(K),6):
         G=K[c:c+6]; q='&'.join(n+'='+','.join(str(P[k][j]) for k in G) for j,n in enumerate(('latitude','longitude','elevation')))
